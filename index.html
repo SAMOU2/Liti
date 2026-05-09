@@ -109,7 +109,6 @@
         </div>
     </div>
 
-    <!-- Quête des cœurs (inchangée) -->
     <div class="game-section" id="game-sec">
         <div class="game-title">🕹️ La Quête des Cœurs ✦ Liti</div>
         <div class="game-subtitle">Boss, pouvoirs, combo — écoute les sons magiques</div>
@@ -118,7 +117,6 @@
         <button class="game-restart" id="restartButton">↺ Recommencer</button>
     </div>
 
-    <!-- 🌙 Berceuse des lucioles améliorée -->
     <div class="game-section" id="firefly-sec">
         <div class="game-title">🌙 Berceuse des Lucioles</div>
         <div class="game-subtitle">Guide la luciole pour éveiller les fleurs endormies</div>
@@ -129,7 +127,7 @@
     </div>
 
     <script>
-        // --- JARDIN (code original inchangé) ---
+        // --- JARDIN ---
         (function(){
             const canvas = document.getElementById('main-canvas');
             const ctx = canvas.getContext('2d');
@@ -204,7 +202,6 @@
                 phase: Math.random()*Math.PI*2, speed: 0.015+Math.random()*0.03,
                 wax: Math.random()*Math.PI*2, way: Math.random()*Math.PI*2, wsp: 0.008+Math.random()*0.012,
                 trail: [],
-                hueShift: Math.random()*60-30,
                 pulseAmp: 0.4+Math.random()*0.6
             }));
 
@@ -260,6 +257,7 @@
                     species: Math.floor(Math.random()*3)
                 });
             }
+            // BUG FIX: renommé 'bub' pour éviter conflit avec variable 'b' des butterflies
             const bubbles = [];
             for (let i = 0; i < 45; i++) {
                 bubbles.push({
@@ -489,7 +487,7 @@
                 ctx.save();
                 ctx.fillStyle = 'rgba(0,0,0,0.1)';
                 ctx.beginPath();
-                ctx.ellipse(0, s*0.4, s*0.5*w, s*0.15, 0, 0, Math.PI*2);
+                safeEllipse(0, s*0.4, s*0.5*w, s*0.15, 0, 0, Math.PI*2);
                 ctx.fill();
                 ctx.restore();
 
@@ -729,7 +727,7 @@
                 moonReflexGrad.addColorStop(1, 'rgba(120, 180, 60, 0)');
                 ctx.fillStyle = moonReflexGrad;
                 ctx.beginPath();
-                ctx.ellipse(W * 0.82, H * 0.42, 60, 120, 0, 0, Math.PI * 2);
+                safeEllipse(W * 0.82, H * 0.42, 60, 120, 0, 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.save();
@@ -791,6 +789,7 @@
                     if(ss.life<=0) shooting.splice(i,1);
                 }
 
+                // BUG FIX: renommé variable destructurée 'b2' → 'bChan' pour éviter conflit
                 fireflies.forEach(ff => {
                     ff.glowPhase += ff.glowSpeed * GLOBAL_SPEED;
                     ff.wax += ff.wsp * GLOBAL_SPEED; ff.way += ff.wsp * 0.7 * GLOBAL_SPEED;
@@ -811,33 +810,33 @@
                     for (let ti = 1; ti < ff.trail.length; ti++) {
                         const alpha = (ti / ff.trail.length) * 0.35;
                         const trailSize = ff.size * (ti / ff.trail.length) * 2.5;
-                        const [r,g,b] = ff.color;
+                        const [r,g,bChan] = ff.color;
                         ctx.beginPath();
                         ctx.arc(ff.trail[ti].x, ff.trail[ti].y, Math.max(0.3, trailSize), 0, Math.PI*2);
-                        ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+                        ctx.fillStyle = `rgba(${r},${g},${bChan},${alpha})`;
                         ctx.fill();
                     }
 
                     const glowPulse = (Math.sin(ff.glowPhase)+1)/2;
                     const innerSize = ff.size * (0.6 + glowPulse * 0.8);
                     const outerSize = ff.size * (4 + glowPulse * 5);
-                    const [r,g,b2] = ff.color;
+                    const [r,g,bChan] = ff.color;
 
                     const outerGlow = ctx.createRadialGradient(ff.x*W,ff.y*H,0,ff.x*W,ff.y*H,outerSize);
-                    outerGlow.addColorStop(0, `rgba(${r},${g},${b2},${0.15 + glowPulse*0.15})`);
-                    outerGlow.addColorStop(0.4, `rgba(${r},${g},${b2},${0.06 + glowPulse*0.08})`);
-                    outerGlow.addColorStop(1, `rgba(${r},${g},${b2},0)`);
+                    outerGlow.addColorStop(0, `rgba(${r},${g},${bChan},${0.15 + glowPulse*0.15})`);
+                    outerGlow.addColorStop(0.4, `rgba(${r},${g},${bChan},${0.06 + glowPulse*0.08})`);
+                    outerGlow.addColorStop(1, `rgba(${r},${g},${bChan},0)`);
                     ctx.fillStyle=outerGlow;
                     ctx.beginPath(); ctx.arc(ff.x*W,ff.y*H,outerSize,0,Math.PI*2); ctx.fill();
 
                     const midGlow = ctx.createRadialGradient(ff.x*W,ff.y*H,innerSize*0.8,ff.x*W,ff.y*H,innerSize*3.5);
-                    midGlow.addColorStop(0, `rgba(${r},${g},${b2},${0.4 + glowPulse*0.3})`);
-                    midGlow.addColorStop(1, `rgba(${r},${g},${b2},0)`);
+                    midGlow.addColorStop(0, `rgba(${r},${g},${bChan},${0.4 + glowPulse*0.3})`);
+                    midGlow.addColorStop(1, `rgba(${r},${g},${bChan},0)`);
                     ctx.fillStyle=midGlow;
                     ctx.beginPath(); ctx.arc(ff.x*W,ff.y*H,innerSize*3.5,0,Math.PI*2); ctx.fill();
 
                     ctx.beginPath(); ctx.arc(ff.x*W,ff.y*H,Math.max(0.5,innerSize),0,Math.PI*2);
-                    ctx.fillStyle=`rgba(${Math.min(255,r+40)},${Math.min(255,g+40)},${Math.min(255,b2+40)},${0.85+glowPulse*0.15})`;
+                    ctx.fillStyle=`rgba(${Math.min(255,r+40)},${Math.min(255,g+40)},${Math.min(255,bChan+40)},${0.85+glowPulse*0.15})`;
                     ctx.fill();
                     ctx.beginPath(); ctx.arc(ff.x*W - innerSize*0.2, ff.y*H - innerSize*0.2, Math.max(0.3, innerSize*0.35), 0, Math.PI*2);
                     ctx.fillStyle=`rgba(255,255,255,${0.5+glowPulse*0.35})`;
@@ -863,11 +862,16 @@
                     if (!d.trail) d.trail = [];
                     d.trail.push({x: d.x*W, y: d.y*H});
                     if (d.trail.length > 10) d.trail.shift();
+                    // BUG FIX: conversion hex→rgba corrigée avec parsing direct
                     for (let ti = 1; ti < d.trail.length; ti++) {
                         const alpha = (ti / d.trail.length) * 0.25;
+                        const hex = d.col.replace('#','');
+                        const dr = parseInt(hex.slice(0,2),16);
+                        const dg = parseInt(hex.slice(2,4),16);
+                        const db = parseInt(hex.slice(4,6),16);
                         ctx.beginPath();
                         ctx.arc(d.trail[ti].x, d.trail[ti].y, d.size * (ti/d.trail.length) * 1.5, 0, Math.PI*2);
-                        ctx.fillStyle = d.col.replace('#','rgba(').replace(/([a-f0-9]{2})/gi, v => parseInt(v,16)+',').slice(0,-1) + alpha + ')';
+                        ctx.fillStyle = `rgba(${dr},${dg},${db},${alpha})`;
                         ctx.fill();
                     }
 
@@ -901,7 +905,7 @@
                     if(p.y>H*waterLevel) p.y=0; if(p.y<0) p.y=H*waterLevel;
                     ctx.save(); ctx.translate(p.x*W, p.y*H); ctx.rotate(p.angle);
                     ctx.beginPath();
-                    ctx.ellipse(0, 0, Math.max(0.5, p.size), Math.max(0.5, p.size*0.45), 0, 0, Math.PI*2);
+                    safeEllipse(0, 0, Math.max(0.5, p.size), Math.max(0.5, p.size*0.45), 0, 0, Math.PI*2);
                     ctx.fillStyle=p.col[0]; ctx.globalAlpha=0.55; ctx.fill(); ctx.globalAlpha=1;
                     ctx.restore();
                 });
@@ -911,10 +915,10 @@
                     const dx = (mouse.x - gx) / W;
                     g.lean += (dx*22 - g.lean)*0.04;
                     g.sway += 0.009 * GLOBAL_SPEED;
-                    const b = g.lean + Math.sin(g.sway)*6;
+                    const bl = g.lean + Math.sin(g.sway)*6;
                     const baseY = H * 0.54;
                     ctx.beginPath(); ctx.moveTo(gx, baseY);
-                    ctx.quadraticCurveTo(gx+b, baseY - g.h*0.5, gx+b*1.5, baseY - g.h);
+                    ctx.quadraticCurveTo(gx+bl, baseY - g.h*0.5, gx+bl*1.5, baseY - g.h);
                     ctx.lineWidth=g.w; ctx.strokeStyle=g.col; ctx.lineCap='round'; ctx.stroke();
                 });
 
@@ -924,19 +928,19 @@
                     f.phase += 0.007 * GLOBAL_SPEED;
                     const dx = (mouse.x - fx) / W;
                     f.lean += (dx*18 - f.lean)*0.035;
-                    const b = f.lean + Math.sin(f.phase)*3;
+                    const bl = f.lean + Math.sin(f.phase)*3;
                     const fy = H*0.52 - 16;
                     ctx.beginPath(); ctx.moveTo(fx, H*0.55);
-                    ctx.quadraticCurveTo(fx+b, fy+f.maxR*2, fx+b*0.7, fy);
+                    ctx.quadraticCurveTo(fx+bl, fy+f.maxR*2, fx+bl*0.7, fy);
                     ctx.lineWidth=1.8; ctx.strokeStyle='#1f5412'; ctx.stroke();
                     const pr = Math.max(0.5, f.r);
                     for(let p=0;p<f.petals;p++){
                         const ang = (p/f.petals)*Math.PI*2 + f.phase*0.3;
                         ctx.beginPath();
-                        safeEllipse(fx+b*0.7 + Math.cos(ang)*pr, fy + Math.sin(ang)*pr, pr*0.52, pr*0.3, ang, 0, Math.PI*2);
+                        safeEllipse(fx+bl*0.7 + Math.cos(ang)*pr, fy + Math.sin(ang)*pr, pr*0.52, pr*0.3, ang, 0, Math.PI*2);
                         ctx.fillStyle=f.col[0]; ctx.globalAlpha=0.82; ctx.fill(); ctx.globalAlpha=1;
                     }
-                    ctx.beginPath(); ctx.arc(fx+b*0.7, fy, Math.max(0.5, f.r*0.28), 0, Math.PI*2);
+                    ctx.beginPath(); ctx.arc(fx+bl*0.7, fy, Math.max(0.5, f.r*0.28), 0, Math.PI*2);
                     ctx.fillStyle=f.col[2]; ctx.fill();
                 });
 
@@ -974,18 +978,19 @@
                     ctx.restore();
                 });
 
-                bubbles.forEach(b => {
-                    b.wobble += b.wobbleSpeed * GLOBAL_SPEED;
-                    const wobX = Math.sin(b.wobble) * 3;
-                    b.y -= b.speed * GLOBAL_SPEED * 0.5;
-                    if (b.y < H*waterLevel + 10) {
-                        b.y = H*waterLevel + Math.random() * (H - H*waterLevel - 30);
-                        b.x = Math.random() * W;
+                // BUG FIX: renommé 'bub' pour éviter conflit de variable avec les butterflies 'b'
+                bubbles.forEach(bub => {
+                    bub.wobble += bub.wobbleSpeed * GLOBAL_SPEED;
+                    const wobX = Math.sin(bub.wobble) * 3;
+                    bub.y -= bub.speed * GLOBAL_SPEED * 0.5;
+                    if (bub.y < H*waterLevel + 10) {
+                        bub.y = H*waterLevel + Math.random() * (H - H*waterLevel - 30);
+                        bub.x = Math.random() * W;
                     }
-                    ctx.beginPath(); ctx.arc(b.x + wobX, b.y, b.radius, 0, Math.PI*2);
-                    ctx.fillStyle = `rgba(200, 220, 255, ${b.opacity})`; ctx.fill();
+                    ctx.beginPath(); ctx.arc(bub.x + wobX, bub.y, bub.radius, 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(200, 220, 255, ${bub.opacity})`; ctx.fill();
                     ctx.beginPath();
-                    ctx.arc(b.x + wobX - b.radius*0.3, b.y - b.radius*0.3, b.radius*0.3, 0, Math.PI*2);
+                    ctx.arc(bub.x + wobX - bub.radius*0.3, bub.y - bub.radius*0.3, bub.radius*0.3, 0, Math.PI*2);
                     ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
                 });
 
@@ -1008,7 +1013,6 @@
                         }
                         const dx = f.targetX - f.x;
                         const dy = f.targetY - f.y;
-                        const dist = Math.hypot(dx, dy) + 5;
                         const desiredAngle = Math.atan2(dy, dx);
                         let angleDiff = desiredAngle - f.angle;
                         while (angleDiff > Math.PI) angleDiff -= Math.PI*2;
@@ -1073,8 +1077,8 @@
                         b.vx *= 0.94; b.vy *= 0.94;
                         b.x += b.vx * GLOBAL_SPEED; b.y += b.vy * GLOBAL_SPEED;
                         if (Math.random()<0.004) {
-                            const f = flowerDefs[Math.floor(Math.random()*flowerDefs.length)];
-                            b.targetFlower = { x: f.nx, y: H*0.52/W };
+                            const fl = flowerDefs[Math.floor(Math.random()*flowerDefs.length)];
+                            b.targetFlower = { x: fl.nx, y: H*0.52/W };
                             b.state = 'visitFlower'; b.stateTimer = 3+Math.random()*6;
                         }
                     } else if (b.state === 'visitFlower' && b.targetFlower) {
@@ -1122,7 +1126,7 @@
     </script>
 
     <script>
-        // --- Quête des Cœurs (inchangée) ---
+        // --- Quête des Cœurs ---
         (function() {
             const canvas = document.getElementById('gameCanvas');
             const ctx = canvas.getContext('2d');
@@ -1247,6 +1251,7 @@
             function spawnPowerUp(){if(gameState!=='playing'&&gameState!=='levelup')return;const types=['star','heart','slow','magnet','shield','rainbow','freeze','bomb','liti'];const weights=[10,10,8,8,8,6,6,8,3];let r=Math.random()*67,cumul=0;for(let i=0;i<types.length;i++){cumul+=weights[i];if(r<=cumul){powerUps.push(new PowerUp(types[i]));break;}}setTimeout(()=>{if(gameState==='playing'||gameState==='levelup')spawnPowerUp();},(8+Math.random()*5)*1000);}
             function startGame(){hearts=[];particles=[];floatingTexts=[];ripples=[];powerUps=[];bossProjectiles=[];boss=null;score=0;lives=3;level=1;levelScore=0;doubleScore=slowMotion=magnetActive=shieldActive=rainbowActive=freezeActive=invincible=false;comboCount=0;comboTimer=0;gameState='playing';scoreSpan.textContent='0';if(frameId)cancelAnimationFrame(frameId);clearTimeout(spawnTimeout);spawnHeart();spawnPowerUp();frameId=requestAnimationFrame(gameLoop);}
 
+            // BUG FIX: correction du bug PowerUp — on stocke le type avant splice
             function handleClick(mx,my){
                 initAudio();magnetTarget={x:mx,y:my};
                 if(gameState==='title'||gameState==='gameover'){startGame();return;}
@@ -1256,7 +1261,21 @@
                     for(let i=bossProjectiles.length-1;i>=0;i--){if(bossProjectiles[i].containsPoint(mx,my)){bossProjectiles.splice(i,1);addEffect(mx,my,'#ffaa00',0);playSound(400,'triangle',0.08,0.1);return;}}
                     return;
                 }
-                for(let i=powerUps.length-1;i>=0;i--){if(powerUps[i].containsPoint(mx,my)){powerUps.splice(i,1);applyPowerUp(powerUps[i].type);addEffect(powerUps[i].x,powerUps[i].y,PowerUp.COLORS[powerUps[i].type].fill,0);playSound(500,'sine',0.15,0.2,100);return;}}
+                // BUG FIX: vérifier powerUp avant splice, stocker référence
+                for(let i=powerUps.length-1;i>=0;i--){
+                    if(powerUps[i].containsPoint(mx,my)){
+                        const pu = powerUps[i];
+                        const puColor = PowerUp.COLORS[pu.type].fill;
+                        const puType = pu.type;
+                        const puX = pu.x;
+                        const puY = pu.y;
+                        powerUps.splice(i,1);
+                        applyPowerUp(puType);
+                        addEffect(puX,puY,puColor,0);
+                        playSound(500,'sine',0.15,0.2,100);
+                        return;
+                    }
+                }
                 for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];if(h.containsPoint(mx,my)){hearts.splice(i,1);let pts=h.points;if(h.type==='purple'){pts=Math.floor(Math.random()*11)-5;if(pts===0)pts=1;}if(doubleScore&&pts>0)pts*=2;if(h.damage){if(shieldActive){addEffect(h.x,h.y,'#aaaaff',0);playSound(300,'triangle',0.1,0.1);return;}score=Math.max(0,score+pts);loseLife();addEffect(h.x,h.y,'#ff2040',pts);}else{score+=pts;levelScore+=pts;comboCount++;comboTimer=3;if(comboCount===10){hearts.push(new Heart('liti'));playSound(800,'sine',0.25,0.3,300);}if(comboCount>=5&&!boss&&Math.random()<0.3)spawnPowerUp();addEffect(h.x,h.y,h.color,pts);playSound(600,'sine',0.12,0.15,50);if(h.type==='liti'){lives=Math.min(maxLives,lives+1);playSound(1000,'sine',0.4,0.5,500);}}scoreSpan.textContent=score;checkLevelUp();break;}}
             }
 
@@ -1323,8 +1342,8 @@
         })();
     </script>
 
-    <!-- 🌙 Berceuse des lucioles (AMÉLIORÉE : particules, timer, musique, message) -->
     <script>
+        // --- Berceuse des lucioles ---
         (function() {
             const canvas = document.getElementById('fireflyCanvas');
             const ctx = canvas.getContext('2d');
@@ -1333,7 +1352,6 @@
             const restartBtn = document.getElementById('fireflyRestart');
             const Wf = 600, Hf = 400;
 
-            // Mots doux
             const words = ["tendresse", "éclat", "Liti", "mon amour", "douceur", "étoile", "pour toujours", "briller", "câlin", "lumière"];
             let flowers = [];
             const FLOWER_COUNT = 8;
@@ -1341,20 +1359,25 @@
             let ambientFireflies = [];
             let particles = [];
             let allOpened = false;
-            let messageTimer = 0;
             let startTime = Date.now();
             let elapsedTime = 0;
-            let audioCtx = null; // pour la berceuse
+            let audioCtx = null;
+
+            // BUG FIX: étoiles statiques pré-générées (pas à chaque frame)
+            const bgStars = Array.from({length: 100}, () => ({
+                x: Math.random() * Wf,
+                y: Math.random() * Hf,
+                r: 0.5 + Math.random() * 0.8
+            }));
 
             function initAudio() {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             }
 
-            // petite mélodie douce (gamme pentatonique)
             function playBerceuseNote() {
                 if (!audioCtx || allOpened) return;
                 const now = audioCtx.currentTime;
-                const notes = [261.63, 293.66, 329.63, 392.00, 440.00]; // Do, Ré, Mi, Sol, La
+                const notes = [261.63, 293.66, 329.63, 392.00, 440.00];
                 const freq = notes[Math.floor(Math.random() * notes.length)];
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
@@ -1396,16 +1419,15 @@
                 }
                 particles = [];
                 allOpened = false;
-                messageTimer = 0;
                 startTime = Date.now();
                 elapsedTime = 0;
                 progressBar.style.width = '0%';
                 messageEl.textContent = '';
-                if (audioCtx) audioCtx.close();
-                audioCtx = null;
+                if (audioCtx) { audioCtx.close(); audioCtx = null; }
             }
 
             function handleMove(e) {
+                e.preventDefault && e.preventDefault();
                 const rect = canvas.getBoundingClientRect();
                 const scaleX = Wf / rect.width;
                 const scaleY = Hf / rect.height;
@@ -1421,19 +1443,16 @@
                 player.y = (clientY - rect.top) * scaleY;
                 player.x = Math.max(10, Math.min(Wf - 10, player.x));
                 player.y = Math.max(10, Math.min(Hf - 10, player.y));
-                initAudio(); // l'utilisateur interagit, on initialise l'audio
+                initAudio();
             }
             canvas.addEventListener('mousemove', handleMove);
             canvas.addEventListener('touchmove', handleMove, { passive: false });
             canvas.addEventListener('touchstart', handleMove, { passive: false });
-            canvas.addEventListener('click', initAudio); // pour activer audio sur mobile
+            canvas.addEventListener('click', initAudio);
             restartBtn.addEventListener('click', initGame);
 
             function update() {
-                if (!allOpened) {
-                    // Jouer une note de berceuse de temps en temps
-                    if (Math.random() < 0.02) playBerceuseNote();
-                }
+                if (!allOpened && Math.random() < 0.02) playBerceuseNote();
 
                 ambientFireflies.forEach(ff => {
                     ff.phase += ff.speed;
@@ -1450,11 +1469,8 @@
 
                 let openCount = 0;
                 flowers.forEach(f => {
-                    const dx = player.x - f.x;
-                    const dy = player.y - f.y;
-                    const dist = Math.hypot(dx, dy);
-                    const activationRadius = 65;
-                    if (dist < activationRadius && f.open < 1) {
+                    const dist = Math.hypot(player.x - f.x, player.y - f.y);
+                    if (dist < 65 && f.open < 1) {
                         f.open = Math.min(1, f.open + 0.025);
                         if (f.open < 1 && Math.random() < 0.5) {
                             particles.push({
@@ -1472,17 +1488,11 @@
                     if (f.open > 0.9) openCount++;
                 });
 
-                const progress = openCount / FLOWER_COUNT;
-                progressBar.style.width = (progress * 100) + '%';
+                progressBar.style.width = (openCount / FLOWER_COUNT * 100) + '%';
 
                 if (openCount === FLOWER_COUNT && !allOpened) {
                     allOpened = true;
-                    messageTimer = 8;
                     elapsedTime = (Date.now() - startTime) / 1000;
-                }
-
-                if (allOpened && messageTimer > 0) {
-                    messageTimer -= 0.016;
                 }
 
                 for (let i = particles.length - 1; i >= 0; i--) {
@@ -1492,6 +1502,11 @@
                     p.life -= 0.018;
                     if (p.life <= 0) particles.splice(i, 1);
                 }
+            }
+
+            // BUG FIX: safeEllipse local pour fireflyCanvas
+            function safeEllipseF(x, y, rx, ry, rot, a0, a1) {
+                ctx.ellipse(x, y, Math.max(0.01, Math.abs(rx)), Math.max(0.01, Math.abs(ry)), rot, a0, a1);
             }
 
             function drawFlower(f) {
@@ -1504,24 +1519,21 @@
                 ctx.lineWidth = 2;
                 ctx.stroke();
                 if (f.open > 0 && f.open < 1) {
-                    const glowAlpha = 0.25 * (1 - f.open);
                     ctx.beginPath();
                     ctx.arc(0, -f.size * 0.7, f.size * 0.55, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255,255,200,${glowAlpha})`;
+                    ctx.fillStyle = `rgba(255,255,200,${0.25 * (1 - f.open)})`;
                     ctx.fill();
                 }
-                const petalCount = 6;
                 const maxRadius = f.size * 0.7;
-                const openAngle = f.open * Math.PI * 0.5;
-                for (let i = 0; i < petalCount; i++) {
-                    const angle = (i / petalCount) * Math.PI * 2 - Math.PI / 2;
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
                     const petalX = Math.cos(angle) * maxRadius * 0.3;
                     const petalY = Math.sin(angle) * maxRadius * 0.3 - maxRadius * 0.5;
                     ctx.save();
                     ctx.translate(petalX, petalY);
                     ctx.rotate(angle * 0.6 * f.open);
                     ctx.beginPath();
-                    ctx.ellipse(0, 0, maxRadius * 0.5, maxRadius * 0.2, 0, 0, Math.PI * 2);
+                    safeEllipseF(0, 0, maxRadius * 0.5, maxRadius * 0.2, 0, 0, Math.PI * 2);
                     ctx.fillStyle = f.color;
                     ctx.globalAlpha = 0.7 + f.open * 0.3;
                     ctx.fill();
@@ -1530,6 +1542,7 @@
                 ctx.beginPath();
                 ctx.arc(0, -f.size * 0.7, f.size * 0.15, 0, Math.PI * 2);
                 ctx.fillStyle = '#ffe066';
+                ctx.globalAlpha = 1;
                 ctx.fill();
                 if (f.open > 0.9) {
                     ctx.font = 'italic 14px "Cormorant Garamond",serif';
@@ -1537,6 +1550,7 @@
                     ctx.shadowColor = '#000';
                     ctx.shadowBlur = 4;
                     ctx.textAlign = 'center';
+                    ctx.globalAlpha = 1;
                     ctx.fillText(f.word, 0, -f.size * 1.2);
                 }
                 ctx.restore();
@@ -1551,23 +1565,25 @@
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, Wf, Hf);
 
-                for (let i = 0; i < 100; i++) {
-                    ctx.fillStyle = 'rgba(255,255,200,0.5)';
+                // BUG FIX: étoiles statiques pré-générées
+                ctx.fillStyle = 'rgba(255,255,200,0.5)';
+                bgStars.forEach(s => {
                     ctx.beginPath();
-                    ctx.arc((i * 57 % Wf), (i * 31 % Hf), 0.5 + Math.random() * 0.5, 0, Math.PI * 2);
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                     ctx.fill();
-                }
+                });
 
                 ambientFireflies.forEach(ff => {
                     const pulse = (Math.sin(ff.phase) + 1) / 2;
                     ctx.beginPath();
                     ctx.arc(ff.x, ff.y, ff.size * (0.6 + pulse * 0.8), 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(200,255,100,${0.4+pulse*0.4})`;
+                    ctx.fillStyle = `rgba(200,255,100,${0.4 + pulse * 0.4})`;
                     ctx.fill();
                 });
 
                 flowers.forEach(f => drawFlower(f));
 
+                ctx.globalAlpha = 1;
                 particles.forEach(p => {
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -1577,17 +1593,15 @@
                 });
                 ctx.globalAlpha = 1;
 
-                // Traînée du joueur
                 for (let i = 1; i < player.trail.length; i++) {
-                    const t = player.trail[i];
+                    const tp = player.trail[i];
                     const alpha = (i / player.trail.length) * 0.3;
                     ctx.beginPath();
-                    ctx.arc(t.x, t.y, 3 + i * 0.15, 0, Math.PI * 2);
+                    ctx.arc(tp.x, tp.y, 3 + i * 0.15, 0, Math.PI * 2);
                     ctx.fillStyle = `rgba(255,255,150,${alpha})`;
                     ctx.fill();
                 }
 
-                // Luciole du joueur
                 const glowSize = 22 + Math.sin(Date.now() * 0.01) * 6;
                 const halo = ctx.createRadialGradient(player.x, player.y, 2, player.x, player.y, glowSize);
                 halo.addColorStop(0, 'rgba(255, 255, 100, 0.9)');
@@ -1602,10 +1616,10 @@
                 ctx.fillStyle = '#fffbe6';
                 ctx.fill();
 
-                // Timer
                 ctx.font = '14px "Cormorant Garamond",serif';
                 ctx.fillStyle = '#f0ffe0';
                 ctx.textAlign = 'right';
+                ctx.globalAlpha = 1;
                 if (!allOpened) {
                     const sec = ((Date.now() - startTime) / 1000).toFixed(1);
                     ctx.fillText('Temps : ' + sec + 's', Wf - 15, 25);
@@ -1617,6 +1631,7 @@
                     ctx.shadowColor = '#2a4a2a';
                     ctx.shadowBlur = 15;
                     ctx.textAlign = 'center';
+                    ctx.globalAlpha = 1;
                     const timeStr = elapsedTime.toFixed(1) + 's';
                     ctx.fillText(`Tu as illuminé le jardin en ${timeStr}`, Wf / 2, Hf / 2 - 30);
                     ctx.font = '20px "Cormorant Garamond",serif';
@@ -1625,6 +1640,7 @@
                 } else {
                     messageEl.textContent = '';
                 }
+                ctx.shadowBlur = 0;
             }
 
             function loop() {
